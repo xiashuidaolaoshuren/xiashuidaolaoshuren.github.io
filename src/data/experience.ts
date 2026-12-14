@@ -74,19 +74,28 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     kind: "job",
     title: "Programme Trainee",
     organization: "Hong Kong Productivity Council",
-    time: "TODO",
+    time: "September 2026 - December 2026",
     engagement: "Part-time",
     institutionOverview:
       "The Hong Kong Productivity Council (HKPC) is a statutory organisation established in 1967 under the Hong Kong Productivity Council Ordinance. Its mission is to promote productivity excellence for Hong Kong industry, helping enterprises strengthen their competitiveness and sustainable development.\n\nHKPC supports businesses through consultancy, research and development, training, and testing and standards services. Public materials list focus areas including digital transformation, smart mobility, green technology, food technology, GeronTech, and corporate sustainability. HKPC Academy, part of the council since 2004, provides training and professional development, and SME One offers dedicated support for small and medium-sized enterprises.\n\nThe council is governed by a Chairman and council members, and is funded through fee income from its services and government subventions. HKPC is headquartered at the HKPC Building, 78 Tat Chee Avenue, Kowloon, and serves Hong Kong firms in the Greater Bay Area through subsidiaries in Dongguan and Shenzhen.",
-    cardSummary: "TODO: One-line teaser for the card.",
+    cardSummary:
+      "Part-time trainee in APAS Green Transportation Unit—built a 1,000-clip driving benchmark pipeline, React/FastAPI multimodal dashboard, and project server setup.",
     contributionsContent: [
       {
         type: "paragraph",
-        text: "TODO: Describe what you did as a Programme Trainee.",
+        text: "I worked in the Green Transportation Unit, APAS Division, contributing to a driving copilot project in collaboration with a university partner that uses an LLM-based analyzer to detect driving hazards.",
+      },
+      {
+        type: "paragraph",
+        text: "Contributions:",
       },
       {
         type: "bullets",
-        items: ["TODO: Contribution one", "TODO: Contribution two"],
+        items: [
+          "Built an automated Python pipeline to collect and process raw datasets from the internet, constructing a benchmark of 1,000 21-second video clips and corresponding frames for university research.",
+          "Developed an interactive data dashboard with React and FastAPI to visualize multimodal benchmark data—including camera images, LiDAR data, and map routes—enabling researchers to inspect driving scenarios directly.",
+          "Assisted in setting up the server environment for the project.",
+        ],
       },
     ],
     emblem: "/images/Emblem_of_HKPC.png",
