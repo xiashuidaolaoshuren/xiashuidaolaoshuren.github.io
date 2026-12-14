@@ -1,9 +1,10 @@
 import type { IconType } from "@icons-pack/react-simple-icons"
 import {
   ClawdIcon,
+  JavaIcon,
   CodexIcon,
   type CustomBrandIconProps,
-} from "@/components/icons/ai-coding-icons"
+} from "@/components/icons/custom-brand-icons"
 import {
   SiAndroid,
   SiC,
@@ -23,7 +24,6 @@ import {
   SiNextdotjs,
   SiNodedotjs,
   SiNumpy,
-  SiOpenjdk,
   SiPandas,
   SiPostgresql,
   SiPython,
@@ -100,7 +100,7 @@ export const skillIcons: Record<string, SkillIconDescriptor> = {
   CSS: brand(SiCss, "#663399"),
   Android: brand(SiAndroid, "#3DDC84"),
   Kotlin: brand(SiKotlin, "#7F52FF"),
-  Java: brand(SiOpenjdk, "#437291"),
+  Java: brand(JavaIcon, "#5382A1"),
   React: brand(SiReact, "#61DAFB"),
   Vite: brand(SiVite, "#646CFF"),
   "Vue.js": brand(SiVuedotjs, "#4FC08D"),
