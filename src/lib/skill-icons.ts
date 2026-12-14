@@ -1,5 +1,10 @@
 import type { IconType } from "@icons-pack/react-simple-icons"
 import {
+  ClawdIcon,
+  CodexIcon,
+  type CustomBrandIconProps,
+} from "@/components/icons/ai-coding-icons"
+import {
   SiAndroid,
   SiC,
   SiCplusplus,
@@ -14,6 +19,8 @@ import {
   SiKotlin,
   SiLangchain,
   SiLanggraph,
+  SiMysql,
+  SiNextdotjs,
   SiNodedotjs,
   SiNumpy,
   SiOpenjdk,
@@ -25,9 +32,11 @@ import {
   SiScikitlearn,
   SiShadcnui,
   SiSpringboot,
+  SiSqlite,
   SiTailwindcss,
   SiTypescript,
   SiVite,
+  SiVuedotjs,
 } from "@icons-pack/react-simple-icons"
 import {
   BookOpen,
@@ -51,10 +60,12 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+type BrandIcon = IconType | ((props: CustomBrandIconProps) => React.JSX.Element)
+
 export type SkillIconDescriptor =
   | {
       kind: "brand"
-      Icon: IconType
+      Icon: BrandIcon
       color: string
       useCurrentColor?: boolean
     }
@@ -64,7 +75,7 @@ export type SkillIconDescriptor =
     }
 
 const brand = (
-  Icon: IconType,
+  Icon: BrandIcon,
   color: string,
   useCurrentColor = false,
 ): SkillIconDescriptor => ({
@@ -92,7 +103,9 @@ export const skillIcons: Record<string, SkillIconDescriptor> = {
   Java: brand(SiOpenjdk, "#437291"),
   React: brand(SiReact, "#61DAFB"),
   Vite: brand(SiVite, "#646CFF"),
+  "Vue.js": brand(SiVuedotjs, "#4FC08D"),
   "Node.js": brand(SiNodedotjs, "#5FA04E"),
+  "Next.js": brand(SiNextdotjs, "#000000", true),
   "Tailwind CSS": brand(SiTailwindcss, "#06B6D4"),
   "Shadcn/ui": brand(SiShadcnui, "#000000", true),
   Figma: brand(SiFigma, "#F24E1E"),
@@ -102,11 +115,15 @@ export const skillIcons: Record<string, SkillIconDescriptor> = {
   Docker: brand(SiDocker, "#2496ED"),
   FastAPI: brand(SiFastapi, "#009688"),
   PostgreSQL: brand(SiPostgresql, "#4169E1"),
+  MySQL: brand(SiMysql, "#4479A1"),
+  SQLite: brand(SiSqlite, "#003B57", true),
   PyTorch: brand(SiPytorch, "#EE4C2C"),
   Pandas: brand(SiPandas, "#150458", true),
   NumPy: brand(SiNumpy, "#013243", true),
   "Scikit-learn": brand(SiScikitlearn, "#F7931E"),
   Cursor: brand(SiCursor, "#000000", true),
+  "Claude Code": brand(ClawdIcon, "#D97757"),
+  Codex: brand(CodexIcon, "#000000", true),
   LangChain: brand(SiLangchain, "#1C3C3C", true),
   LangGraph: brand(SiLanggraph, "#1C3C3C", true),
   "Spring Boot": brand(SiSpringboot, "#6DB33F"),
