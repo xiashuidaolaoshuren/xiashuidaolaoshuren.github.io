@@ -77,7 +77,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     time: "TODO",
     engagement: "Part-time",
     institutionOverview:
-      "TODO: Describe the Hong Kong Productivity Council (neutral, third-person context).",
+      "The Hong Kong Productivity Council (HKPC) is a statutory organisation established in 1967 under the Hong Kong Productivity Council Ordinance. Its mission is to promote productivity excellence for Hong Kong industry, helping enterprises strengthen their competitiveness and sustainable development.\n\nHKPC supports businesses through consultancy, research and development, training, and testing and standards services. Public materials list focus areas including digital transformation, smart mobility, green technology, food technology, GeronTech, and corporate sustainability. HKPC Academy, part of the council since 2004, provides training and professional development, and SME One offers dedicated support for small and medium-sized enterprises.\n\nThe council is governed by a Chairman and council members, and is funded through fee income from its services and government subventions. HKPC is headquartered at the HKPC Building, 78 Tat Chee Avenue, Kowloon, and serves Hong Kong firms in the Greater Bay Area through subsidiaries in Dongguan and Shenzhen.",
     cardSummary: "TODO: One-line teaser for the card.",
     contributionsContent: [
       {
@@ -91,6 +91,12 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     ],
     emblem: "/images/Emblem_of_HKPC.png",
     url: "https://www.hkpc.org/",
+    location: {
+      address: "HKPC Building, 78 Tat Chee Avenue, Kowloon, Hong Kong",
+      mapQuery:
+        "Hong Kong Productivity Council, 78 Tat Chee Avenue, Kowloon, Hong Kong",
+      zoom: 17,
+    },
   },
   {
     id: "gekko-2026",
