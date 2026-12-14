@@ -19,7 +19,7 @@ export function Hero() {
         <p className="mb-8 text-xl text-muted-foreground">
           B.Eng. AI Graduate @{" "}
           <span className="font-medium text-primary">CUHK</span>
-          {" "}| Computer Vision & LLM Enthusiast
+          {" "}| AI Software Engineer
         </p>
         <div className="flex justify-center">
           <DownloadCvButton />
