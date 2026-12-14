@@ -70,6 +70,29 @@ export interface ExperienceItem {
 
 export const JOB_EXPERIENCES: ExperienceItem[] = [
   {
+    id: "hkpc",
+    kind: "job",
+    title: "Programme Trainee",
+    organization: "Hong Kong Productivity Council",
+    time: "TODO",
+    engagement: "Part-time",
+    institutionOverview:
+      "TODO: Describe the Hong Kong Productivity Council (neutral, third-person context).",
+    cardSummary: "TODO: One-line teaser for the card.",
+    contributionsContent: [
+      {
+        type: "paragraph",
+        text: "TODO: Describe what you did as a Programme Trainee.",
+      },
+      {
+        type: "bullets",
+        items: ["TODO: Contribution one", "TODO: Contribution two"],
+      },
+    ],
+    emblem: "/images/Emblem_of_HKPC.png",
+    url: "https://www.hkpc.org/",
+  },
+  {
     id: "gekko-2026",
     kind: "job",
     title: "Software Engineer Intern",
