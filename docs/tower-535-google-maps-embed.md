@@ -54,13 +54,12 @@ Confirm `name` is **TOWER 535** (or the intended building), then use `place_id:�
 
 ## Deployment: the embedded map needs the key at build time
 
-Vite inlines `VITE_GOOGLE_MAPS_API_KEY` into the bundle at build time. The local key lives in `.env.local` (gitignored), so GitHub Actions never sees it unless the repository defines it as a secret.
+Vite inlines `VITE_GOOGLE_MAPS_API_KEY` into the bundle at build time. The local key lives in `.env.local` (gitignored), so Vercel never sees it unless the project defines it as an environment variable.
 
-1. Add a repository Actions secret named `VITE_GOOGLE_MAPS_API_KEY` (Settings → Secrets and variables → Actions → New repository secret).
-2. `.github/workflows/deploy.yml` passes it to both the key check and the build step, so `npm run build` bakes it into `dist`.
-3. Restrict the key in Google Cloud to the **Maps Embed API**, with HTTP referrers for `https://xiashuidaolaoshuren.github.io/*` and `http://localhost:*`. An embed key is visible in the browser bundle; the referrer restriction keeps it from being reused elsewhere.
+1. In the Vercel project, add an environment variable named `VITE_GOOGLE_MAPS_API_KEY` for Production and Preview (Settings → Environment Variables). Vercel's build then bakes it into `dist`.
+2. Restrict the key in Google Cloud to the **Maps Embed API**, with HTTP referrers for `https://<your-project>.vercel.app/*`, `https://<your-project>-*.vercel.app/*` (PR previews) and `http://localhost:*`. An embed key is visible in the browser bundle; the referrer restriction keeps it from being reused elsewhere.
 
-If the secret is missing, the deploy still succeeds and each `/experience/:id` page shows the address with an "Open in Google Maps" link instead of the iframe. The workflow prints a warning in that case.
+If the variable is missing, the build still succeeds and each `/experience/:id` page shows the address with an "Open in Google Maps" link instead of the iframe.
 
 ## Related code
 
