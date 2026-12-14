@@ -106,6 +106,32 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
         "Hong Kong Productivity Council, 78 Tat Chee Avenue, Kowloon, Hong Kong",
       zoom: 17,
     },
+    gallery: [
+      {
+        src: "/images/hkpc-1.jpg",
+        alt: "Exterior of the HKPC Building in Kowloon Tong with the HKPC logo on the facade",
+        caption:
+          "The HKPC Building in Kowloon Tong—where I worked as a programme trainee. Photo: HKPC, via Wikimedia Commons (CC BY-SA 3.0).",
+      },
+      {
+        src: "/images/hkpc-2.jpg",
+        alt: "HKPC Building entrance sign reading Hong Kong Productivity Council, 78 Tat Chee Avenue",
+        caption:
+          "The entrance sign at 78 Tat Chee Avenue. Photo: Kisr mLeidU, via Wikimedia Commons (CC BY-SA 4.0).",
+      },
+      {
+        src: "/images/hkpc-3.jpg",
+        alt: "Exhibition hall inside the HKPC Building showcasing smart city and robotics technology",
+        caption:
+          "An exhibition floor inside the HKPC Building showcasing smart city and robotics technology. Photo: Kisr mLeidU, via Wikimedia Commons (CC BY-SA 4.0).",
+      },
+      {
+        src: "/images/hkpc-4.jpg",
+        alt: "Three people giving thumbs-up in front of the Inno Space area at HKPC, with the two teammates' faces blurred",
+        caption:
+          "My last day at HKPC, with two teammates (faces blurred for privacy) in front of Inno Space.",
+      },
+    ],
   },
   {
     id: "gekko-2026",
