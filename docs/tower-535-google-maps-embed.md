@@ -57,7 +57,7 @@ Confirm `name` is **TOWER 535** (or the intended building), then use `place_id:â
 Vite inlines `VITE_GOOGLE_MAPS_API_KEY` into the bundle at build time. The local key lives in `.env.local` (gitignored), so Vercel never sees it unless the project defines it as an environment variable.
 
 1. In the Vercel project, add an environment variable named `VITE_GOOGLE_MAPS_API_KEY` for Production and Preview (Settings â†’ Environment Variables). Vercel's build then bakes it into `dist`.
-2. Restrict the key in Google Cloud to the **Maps Embed API**, with HTTP referrers for `https://<your-project>.vercel.app/*`, `https://<your-project>-*.vercel.app/*` (PR previews) and `http://localhost:*`. An embed key is visible in the browser bundle; the referrer restriction keeps it from being reused elsewhere.
+2. Restrict the key in Google Cloud to the **Maps Embed API**, with HTTP referrers for `https://felixsocn-blog.vercel.app/*`, `https://felixsocn-blog-*.vercel.app/*` (PR previews) and `http://localhost:*`. An embed key is visible in the browser bundle; the referrer restriction keeps it from being reused elsewhere.
 
 If the variable is missing, the build still succeeds and each `/experience/:id` page shows the address with an "Open in Google Maps" link instead of the iframe.
 
