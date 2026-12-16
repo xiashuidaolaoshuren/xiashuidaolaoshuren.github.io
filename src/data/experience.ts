@@ -70,6 +70,70 @@ export interface ExperienceItem {
 
 export const JOB_EXPERIENCES: ExperienceItem[] = [
   {
+    id: "hkpc",
+    kind: "job",
+    title: "Programme Trainee",
+    organization: "Hong Kong Productivity Council",
+    time: "September 2026 - December 2026",
+    engagement: "Part-time",
+    institutionOverview:
+      "The Hong Kong Productivity Council (HKPC) is a statutory organisation established in 1967 under the Hong Kong Productivity Council Ordinance. Its mission is to promote productivity excellence for Hong Kong industry, helping enterprises strengthen their competitiveness and sustainable development.\n\nHKPC supports businesses through consultancy, research and development, training, and testing and standards services. Public materials list focus areas including digital transformation, smart mobility, green technology, food technology, GeronTech, and corporate sustainability. HKPC Academy, part of the council since 2004, provides training and professional development, and SME One offers dedicated support for small and medium-sized enterprises.\n\nThe council is governed by a Chairman and council members, and is funded through fee income from its services and government subventions. HKPC is headquartered at the HKPC Building, 78 Tat Chee Avenue, Kowloon, and serves Hong Kong firms in the Greater Bay Area through subsidiaries in Dongguan and Shenzhen.",
+    cardSummary:
+      "Part-time trainee in APAS Green Transportation Unit—built a 1,000-clip driving benchmark pipeline, React/FastAPI multimodal dashboard, and project server setup.",
+    contributionsContent: [
+      {
+        type: "paragraph",
+        text: "I worked in the Green Transportation Unit, APAS Division, contributing to a driving copilot project in collaboration with a university partner that uses an LLM-based analyzer to detect driving hazards.",
+      },
+      {
+        type: "paragraph",
+        text: "Contributions:",
+      },
+      {
+        type: "bullets",
+        items: [
+          "Built an automated Python pipeline to collect and process raw datasets from the internet, constructing a benchmark of 1,000 21-second video clips and corresponding frames for university research.",
+          "Developed an interactive data dashboard with React and FastAPI to visualize multimodal benchmark data—including camera images, LiDAR data, and map routes—enabling researchers to inspect driving scenarios directly.",
+          "Assisted in setting up the server environment for the project.",
+        ],
+      },
+    ],
+    emblem: "/images/Emblem_of_HKPC.png",
+    url: "https://www.hkpc.org/",
+    location: {
+      address: "HKPC Building, 78 Tat Chee Avenue, Kowloon, Hong Kong",
+      mapQuery:
+        "Hong Kong Productivity Council, 78 Tat Chee Avenue, Kowloon, Hong Kong",
+      zoom: 17,
+    },
+    gallery: [
+      {
+        src: "/images/hkpc-1.jpg",
+        alt: "Exterior of the HKPC Building in Kowloon Tong with the HKPC logo on the facade",
+        caption:
+          "The HKPC Building in Kowloon Tong—where I worked as a programme trainee. Photo: HKPC, via Wikimedia Commons (CC BY-SA 3.0).",
+      },
+      {
+        src: "/images/hkpc-2.jpg",
+        alt: "HKPC Building entrance sign reading Hong Kong Productivity Council, 78 Tat Chee Avenue",
+        caption:
+          "The entrance sign at 78 Tat Chee Avenue. Photo: Kisr mLeidU, via Wikimedia Commons (CC BY-SA 4.0).",
+      },
+      {
+        src: "/images/hkpc-3.jpg",
+        alt: "Exhibition hall inside the HKPC Building showcasing smart city and robotics technology",
+        caption:
+          "An exhibition floor inside the HKPC Building showcasing smart city and robotics technology. Photo: Kisr mLeidU, via Wikimedia Commons (CC BY-SA 4.0).",
+      },
+      {
+        src: "/images/hkpc-4.jpg",
+        alt: "Three people giving thumbs-up in front of the Inno Space area at HKPC, with the two teammates' faces blurred",
+        caption:
+          "My last day at HKPC, with two teammates (faces blurred for privacy) in front of Inno Space.",
+      },
+    ],
+  },
+  {
     id: "gekko-2026",
     kind: "job",
     title: "Software Engineer Intern",

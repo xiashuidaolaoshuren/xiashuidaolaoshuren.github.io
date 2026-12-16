@@ -23,6 +23,7 @@ const technicalSkillRows: TechnicalSkillRow[] = [
       "Spring Boot",
       "TypeScript",
       "Node.js",
+      "Next.js",
       "C",
       "C++",
     ],
@@ -33,6 +34,8 @@ const technicalSkillRows: TechnicalSkillRow[] = [
       "TypeScript",
       "JavaScript",
       "React",
+      "Next.js",
+      "Vue.js",
       "Vite",
       "Tailwind CSS",
       "Shadcn/ui",
@@ -42,7 +45,7 @@ const technicalSkillRows: TechnicalSkillRow[] = [
   },
   {
     title: "Database",
-    skills: ["PostgreSQL"],
+    skills: ["PostgreSQL", "MySQL", "SQLite"],
   },
   {
     title: "ML & Data",
@@ -62,7 +65,11 @@ const technicalSkillRows: TechnicalSkillRow[] = [
   },
   {
     title: "Tools",
-    skills: ["Git", "Figma", "Tableau", "Microsoft Office", "Cursor"],
+    skills: ["Git", "Figma", "Tableau", "Microsoft Office"],
+  },
+  {
+    title: "AI Coding",
+    skills: ["Claude Code", "Codex", "Cursor"],
   },
   {
     title: "DevOps",

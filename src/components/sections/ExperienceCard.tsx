@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { EngagementBadge } from "@/components/engagement-badge";
 import type { ExperienceItem } from "@/data/experience";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
@@ -45,13 +45,7 @@ export function ExperienceCard({ item }: ExperienceCardProps) {
                 <span className="sr-only">View experience details</span>
               </>
             ) : null}
-            <Badge
-              variant={
-                item.engagement === "Full-time" ? "default" : "secondary"
-              }
-            >
-              {item.engagement}
-            </Badge>
+            <EngagementBadge engagement={item.engagement} />
           </div>
         </div>
         <div className="flex justify-between gap-4 text-muted-foreground font-medium">
