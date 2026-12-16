@@ -5,22 +5,30 @@ export interface CustomBrandIconProps extends SVGProps<SVGSVGElement> {
   size?: number | string
 }
 
-/** Claude Code's "Clawd" pixel mascot. */
+/** Claude Code's "Clawd" pixel mascot, on the 16x16 grid of the official art. */
 export function ClawdIcon({ color = "currentColor", size = 24, ...props }: CustomBrandIconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
+      viewBox="0 0 16 16"
       width={size}
       height={size}
-      fill={color}
+      shapeRendering="crispEdges"
       {...props}
     >
-      <path
-        fillRule="evenodd"
-        d="M4 5h16v4h3v3h-3v3H4v-3H1V9h3V5Zm4 3v3h2V8H8Zm6 0v3h2V8h-2Z"
-      />
-      <path d="M6 15h2v4H6zM9.5 15h2v4h-2zM12.5 15h2v4h-2zM16 15h2v4h-2z" />
+      <g fill={color}>
+        <rect x="2" y="6" width="12" height="8" />
+        <rect x="0" y="11" width="2" height="2" />
+        <rect x="14" y="11" width="2" height="2" />
+        <rect x="3" y="14" width="1" height="2" />
+        <rect x="5" y="14" width="1" height="2" />
+        <rect x="10" y="14" width="1" height="2" />
+        <rect x="12" y="14" width="1" height="2" />
+      </g>
+      <g fill="#000">
+        <rect x="4" y="8" width="1" height="2" />
+        <rect x="11" y="8" width="1" height="2" />
+      </g>
     </svg>
   )
 }

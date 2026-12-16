@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ContentBlocks } from "@/components/ContentBlocks";
 import { MediaGalleryGrid } from "@/components/MediaGalleryGrid";
 import { Badge } from "@/components/ui/badge";
+import { EngagementBadge } from "@/components/engagement-badge";
 import { Button } from "@/components/ui/button";
 import { getExperienceById, resolveMapEmbedQuery } from "@/data/experience";
 import { sectionEnterClass } from "@/lib/section-motion";
@@ -147,15 +148,7 @@ export function ExperienceDetailPage() {
                 {experience.title}
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge
-                  variant={
-                    experience.engagement === "Full-time"
-                      ? "default"
-                      : "secondary"
-                  }
-                >
-                  {experience.engagement}
-                </Badge>
+                <EngagementBadge engagement={experience.engagement} />
                 <Badge variant="secondary">{experience.time}</Badge>
               </div>
             </div>
