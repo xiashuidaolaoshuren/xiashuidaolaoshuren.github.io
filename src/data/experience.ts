@@ -40,6 +40,13 @@ export interface ExperienceGalleryItem {
   caption?: string;
 }
 
+/** One role held at an organization; used when an entry covers several roles. */
+export interface ExperienceRole {
+  title: string;
+  time: string;
+  engagement: ExperienceEngagement;
+}
+
 export interface ExperienceItem {
   id: string;
   kind: ExperienceKind;
@@ -47,6 +54,11 @@ export interface ExperienceItem {
   organization: string;
   time: string;
   engagement: ExperienceEngagement;
+  /**
+   * Optional role history at the same organization, newest first.
+   * When set, the card shows the earlier role and the detail page shows a timeline.
+   */
+  roles?: ExperienceRole[];
   /**
    * Neutral, third-person context about the organization (sector, reputation, programmes).
    * Shown under “About …” on the detail page and on listing cards unless `cardSummary` is set.
@@ -72,18 +84,30 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
   {
     id: "hkpc",
     kind: "job",
-    title: "Programme Trainee",
+    title: "Technical Officer",
     organization: "Hong Kong Productivity Council",
-    time: "September 2026 - December 2026",
-    engagement: "Part-time",
+    time: "September 2026 - Present",
+    engagement: "Full-time",
+    roles: [
+      {
+        title: "Technical Officer",
+        time: "December 2026 - Present",
+        engagement: "Full-time",
+      },
+      {
+        title: "Programme Trainee",
+        time: "September 2026 - December 2026",
+        engagement: "Part-time",
+      },
+    ],
     institutionOverview:
       "The Hong Kong Productivity Council (HKPC) is a statutory organisation established in 1967 under the Hong Kong Productivity Council Ordinance. Its mission is to promote productivity excellence for Hong Kong industry, helping enterprises strengthen their competitiveness and sustainable development.\n\nHKPC supports businesses through consultancy, research and development, training, and testing and standards services. Public materials list focus areas including digital transformation, smart mobility, green technology, food technology, GeronTech, and corporate sustainability. HKPC Academy, part of the council since 2004, provides training and professional development, and SME One offers dedicated support for small and medium-sized enterprises.\n\nThe council is governed by a Chairman and council members, and is funded through fee income from its services and government subventions. HKPC is headquartered at the HKPC Building, 78 Tat Chee Avenue, Kowloon, and serves Hong Kong firms in the Greater Bay Area through subsidiaries in Dongguan and Shenzhen.",
     cardSummary:
-      "Part-time trainee in APAS Green Transportation Unit—built a 1,000-clip driving benchmark pipeline, React/FastAPI multimodal dashboard, and project server setup.",
+      "Technical Officer in the APAS Green Transportation Unit, converted from programme trainee—built a 1,000-clip driving benchmark pipeline, React/FastAPI multimodal dashboard, and project server setup.",
     contributionsContent: [
       {
         type: "paragraph",
-        text: "I worked in the Green Transportation Unit, APAS Division, contributing to a driving copilot project in collaboration with a university partner that uses an LLM-based analyzer to detect driving hazards.",
+        text: "I joined the Green Transportation Unit, APAS Division, as a programme trainee in September 2026 and was offered a full-time Technical Officer role from December 2026. I work on a driving copilot project in collaboration with a university partner that uses an LLM-based analyzer to detect driving hazards.",
       },
       {
         type: "paragraph",
@@ -111,7 +135,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
         src: "/images/hkpc-1.jpg",
         alt: "Exterior of the HKPC Building in Kowloon Tong with the HKPC logo on the facade",
         caption:
-          "The HKPC Building in Kowloon Tong—where I worked as a programme trainee. Photo: HKPC, via Wikimedia Commons (CC BY-SA 3.0).",
+          "The HKPC Building in Kowloon Tong—where I work in the Green Transportation Unit. Photo: HKPC, via Wikimedia Commons (CC BY-SA 3.0).",
       },
       {
         src: "/images/hkpc-2.jpg",
@@ -129,7 +153,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
         src: "/images/hkpc-4.jpg",
         alt: "Three people giving thumbs-up in front of the Inno Space area at HKPC, with the two teammates' faces blurred",
         caption:
-          "My last day at HKPC, with two teammates (faces blurred for privacy) in front of Inno Space.",
+          "Wrapping up my traineeship, with two teammates (faces blurred for privacy) in front of Inno Space.",
       },
     ],
   },

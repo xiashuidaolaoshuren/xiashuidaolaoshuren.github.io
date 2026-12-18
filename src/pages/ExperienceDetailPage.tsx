@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ContentBlocks } from "@/components/ContentBlocks";
 import { MediaGalleryGrid } from "@/components/MediaGalleryGrid";
+import { RoleTimeline } from "@/components/RoleTimeline";
 import { Badge } from "@/components/ui/badge";
 import { EngagementBadge } from "@/components/engagement-badge";
 import { Button } from "@/components/ui/button";
@@ -151,6 +152,9 @@ export function ExperienceDetailPage() {
                 <EngagementBadge engagement={experience.engagement} />
                 <Badge variant="secondary">{experience.time}</Badge>
               </div>
+              {experience.roles && experience.roles.length > 1 ? (
+                <RoleTimeline roles={experience.roles} />
+              ) : null}
             </div>
             <div className="flex shrink-0 flex-col items-center gap-3 lg:items-end">
               <div className="relative flex h-40 w-40 items-center justify-center rounded-full bg-muted p-4 text-center text-xs text-muted-foreground">
