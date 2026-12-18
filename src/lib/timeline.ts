@@ -1,4 +1,4 @@
-import type { ExperienceEngagement, ExperienceItem } from "@/data/experience"
+import type { ExperienceEngagement, ExperienceItem, ExperienceRole } from "@/data/experience"
 
 export type TimelineLane = "education" | "work"
 
@@ -20,14 +20,22 @@ export interface TimelineBar {
   isCurrent: boolean
 }
 
-export interface AxisSpan {
+export interface MonthSpan {
   startMonth: number
   endMonth: number
 }
 
+/**
+ * The chart's time scale: a compressed early zone (start to breakMonth) and a
+ * linear recent zone (breakMonth to endMonth).
+ */
+export interface AxisScale extends MonthSpan {
+  breakMonth: number
+}
+
 export interface ClippedBar {
   bar: TimelineBar
-  span: AxisSpan
+  span: MonthSpan
 }
 
 export interface LaneLabel {
@@ -42,17 +50,18 @@ export interface LaneLabel {
   level: number
 }
 
-export interface TimelineRange {
-  id: "all" | "since2022"
-  label: string
-  /** Start month, "YYYY-MM". The axis always ends at the current month. */
-  start: string
+export interface YearTick {
+  year: number
+  percent: number
+  zone: "compressed" | "linear"
 }
 
-export const TIMELINE_RANGES: TimelineRange[] = [
-  { id: "all", label: "All", start: "2010-09" },
-  { id: "since2022", label: "Since 2022", start: "2022-01" },
-]
+/** Share of the track given to the compressed early years, in percent. */
+export const COLLAPSED_SHARE = 18
+
+/** Early years end, and the recent linear zone begins, at this month. */
+const BREAK_MONTH = "2022-07"
+const AXIS_START_MONTH = "2010-09"
 
 /** Rough label metrics for collision checks; generous so labels don't touch. */
 const LABEL_CHAR_PX = 7
@@ -71,10 +80,16 @@ export function monthIndexOf(date: Date): number {
   return date.getFullYear() * 12 + date.getMonth()
 }
 
+/** End month for a role or entry. Stated end months are inclusive. */
+function endExclusive(end: string | undefined, nowEnd: number): number {
+  return end ? monthIndex(end) + 1 : nowEnd
+}
+
 /**
  * Turns experience items into chart bars. An entry with `roles` becomes one
- * bar per role; otherwise it becomes a single bar. Open-ended entries run
- * to the end of the current month.
+ * bar per role, each ending where the next-newer role starts so the two never
+ * overlap. Otherwise an entry becomes a single bar. Open-ended bars run to the
+ * end of the current month.
  */
 export function buildTimelineBars(
   items: ExperienceItem[],
@@ -87,19 +102,24 @@ export function buildTimelineBars(
     const shortLabel = item.shortLabel ?? item.organization
 
     if (item.roles && item.roles.length > 0) {
-      return item.roles.map((role) => ({
-        id: `${item.id}-${role.title}`,
-        groupId: item.id,
-        title: role.title,
-        organization: item.organization,
-        shortLabel,
-        lane,
-        engagement: role.engagement,
-        timeLabel: role.time,
-        startMonth: monthIndex(role.start),
-        endMonth: role.end ? monthIndex(role.end) : nowEnd,
-        isCurrent: !role.end,
-      }))
+      return item.roles.map((role: ExperienceRole, index) => {
+        const newer = index > 0 ? item.roles![index - 1] : undefined
+        const ownEnd = endExclusive(role.end, nowEnd)
+        const endMonth = newer ? Math.min(ownEnd, monthIndex(newer.start)) : ownEnd
+        return {
+          id: `${item.id}-${role.title}`,
+          groupId: item.id,
+          title: role.title,
+          organization: item.organization,
+          shortLabel,
+          lane,
+          engagement: role.engagement,
+          timeLabel: role.time,
+          startMonth: monthIndex(role.start),
+          endMonth,
+          isCurrent: !role.end,
+        }
+      })
     }
 
     return [
@@ -113,17 +133,18 @@ export function buildTimelineBars(
         engagement: item.engagement,
         timeLabel: item.time,
         startMonth: monthIndex(item.start),
-        endMonth: item.end ? monthIndex(item.end) : nowEnd,
+        endMonth: endExclusive(item.end, nowEnd),
         isCurrent: !item.end,
       },
     ]
   })
 }
 
-/** Axis bounds for a range: the range start up to the end of the current month. */
-export function axisBounds(range: TimelineRange, now: Date): AxisSpan {
+/** The chart's axis: early years from 2010, recent linear zone to the current month. */
+export function axisBounds(now: Date): AxisScale {
   return {
-    startMonth: monthIndex(range.start),
+    startMonth: monthIndex(AXIS_START_MONTH),
+    breakMonth: monthIndex(BREAK_MONTH),
     endMonth: monthIndexOf(now) + 1,
   }
 }
@@ -132,27 +153,45 @@ export function axisBounds(range: TimelineRange, now: Date): AxisSpan {
  * Keeps only the part of a bar that falls inside the axis. Returns null when
  * the bar lies entirely outside it.
  */
-export function clipToAxis(bar: TimelineBar, axis: AxisSpan): AxisSpan | null {
+export function clipToAxis(bar: TimelineBar, axis: MonthSpan): MonthSpan | null {
   const startMonth = Math.max(bar.startMonth, axis.startMonth)
   const endMonth = Math.min(bar.endMonth, axis.endMonth)
   if (endMonth <= startMonth) return null
   return { startMonth, endMonth }
 }
 
-/** Percent position of a month along the axis, 0 to 100. */
-export function toPercent(month: number, axis: AxisSpan): number {
-  return ((month - axis.startMonth) / (axis.endMonth - axis.startMonth)) * 100
+/**
+ * Percent position of a month along the axis, 0 to 100. The early zone takes
+ * COLLAPSED_SHARE percent; the recent zone takes the rest, at normal scale.
+ */
+export function toPercent(month: number, axis: AxisScale): number {
+  if (month <= axis.breakMonth) {
+    const early = (month - axis.startMonth) / (axis.breakMonth - axis.startMonth)
+    return early * COLLAPSED_SHARE
+  }
+  const recent = (month - axis.breakMonth) / (axis.endMonth - axis.breakMonth)
+  return COLLAPSED_SHARE + recent * (100 - COLLAPSED_SHARE)
 }
 
-/** January of each year inside the axis, for axis labels. */
-export function yearTicks(axis: AxisSpan) {
-  const ticks: { year: number; percent: number }[] = []
-  const firstYear = Math.ceil(axis.startMonth / 12)
+/**
+ * Axis labels. January of each year in the recent zone, plus the axis start
+ * (2010) in the compressed zone. Other early years are left out because they
+ * would crowd together in the narrow zone.
+ */
+export function yearTicks(axis: AxisScale): YearTick[] {
+  const ticks: YearTick[] = [
+    {
+      year: Math.floor(axis.startMonth / 12),
+      percent: 0,
+      zone: "compressed",
+    },
+  ]
+  const firstYear = Math.ceil(axis.breakMonth / 12)
   const lastYear = Math.floor((axis.endMonth - 1) / 12)
   for (let year = firstYear; year <= lastYear; year++) {
     const month = year * 12
-    if (month < axis.startMonth) continue
-    ticks.push({ year, percent: toPercent(month, axis) })
+    if (month <= axis.breakMonth) continue
+    ticks.push({ year, percent: toPercent(month, axis), zone: "linear" })
   }
   return ticks
 }
@@ -167,7 +206,7 @@ export function yearTicks(axis: AxisSpan) {
  */
 export function buildLaneLabels(
   rows: ClippedBar[],
-  axis: AxisSpan,
+  axis: AxisScale,
   trackWidthPx: number,
 ): LaneLabel[] {
   if (trackWidthPx <= 0) return []

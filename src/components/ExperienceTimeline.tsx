@@ -1,20 +1,18 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
 import { EDUCATION_ITEMS, JOB_EXPERIENCES } from "@/data/experience"
 import {
-  TIMELINE_RANGES,
+  COLLAPSED_SHARE,
   axisBounds,
   buildLaneLabels,
   buildTimelineBars,
   clipToAxis,
   toPercent,
   yearTicks,
-  type AxisSpan,
+  type AxisScale,
   type ClippedBar,
   type LaneLabel,
   type TimelineBar,
   type TimelineLane,
-  type TimelineRange,
 } from "@/lib/timeline"
 import { useElementWidth } from "@/lib/use-element-width"
 import { cn } from "@/lib/utils"
@@ -61,10 +59,7 @@ const MIN_YEAR_LABEL_PX = 36
 
 export function ExperienceTimeline() {
   const [now] = useState(() => new Date())
-  const [rangeId, setRangeId] = useState<TimelineRange["id"]>("all")
-
-  const range = TIMELINE_RANGES.find((r) => r.id === rangeId) ?? TIMELINE_RANGES[0]
-  const axis = useMemo(() => axisBounds(range, now), [range, now])
+  const axis = useMemo(() => axisBounds(now), [now])
 
   const bars = useMemo(
     () => [
@@ -83,11 +78,15 @@ export function ExperienceTimeline() {
     [bars, axis],
   )
   const ticks = yearTicks(axis)
+  const compressedTicks = ticks.filter((t) => t.zone === "compressed")
+  const linearTicks = ticks.filter((t) => t.zone === "linear")
 
-  // Thin the year labels so they never touch; gridlines stay on every year.
+  // Thin the recent-zone year labels so they never touch; gridlines stay on every year.
   const { ref: axisRef, width: axisWidth } = useElementWidth<HTMLDivElement>()
-  const pxPerYear = axisWidth / Math.max(1, (axis.endMonth - axis.startMonth) / 12)
-  const labelStep = YEAR_LABEL_STEPS.find((step) => step * pxPerYear >= MIN_YEAR_LABEL_PX) ?? 10
+  const recentYears = Math.max(1, (axis.endMonth - axis.breakMonth) / 12)
+  const pxPerYear = (axisWidth * (100 - COLLAPSED_SHARE)) / 100 / recentYears
+  const labelStep =
+    YEAR_LABEL_STEPS.find((step) => step * pxPerYear >= MIN_YEAR_LABEL_PX) ?? 10
 
   // On narrow screens the chart scrolls sideways; start at the right so the
   // most recent roles are visible first.
@@ -95,24 +94,14 @@ export function ExperienceTimeline() {
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollLeft = el.scrollWidth
-  }, [rangeId])
+  }, [])
 
   return (
     <div className="mb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Time range" className="flex gap-2">
-          {TIMELINE_RANGES.map((r) => (
-            <Button
-              key={r.id}
-              size="sm"
-              variant={r.id === rangeId ? "default" : "outline"}
-              aria-pressed={r.id === rangeId}
-              onClick={() => setRangeId(r.id)}
-            >
-              {r.label}
-            </Button>
-          ))}
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Early years (2010–2022) are compressed.
+        </p>
         <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           {LANE_ORDER.map((lane) => (
             <li key={lane} className="flex items-center gap-2">
@@ -131,17 +120,33 @@ export function ExperienceTimeline() {
           <div className="flex">
             <div className={cn(LANE_COLUMN, "shrink-0")} aria-hidden />
             <div ref={axisRef} className="relative h-5 flex-1">
-              {ticks
-                .filter((t) => t.year % labelStep === 0)
-                .map((t) => (
+              {compressedTicks.map((t) => (
                 <span
-                  key={t.year}
-                  className="absolute -translate-x-1/2 text-xs text-muted-foreground"
+                  key={`start-${t.year}`}
+                  className="absolute text-xs text-muted-foreground"
                   style={{ left: `${t.percent}%` }}
                 >
                   {t.year}
                 </span>
               ))}
+              <span
+                className="absolute -translate-x-1/2 text-xs font-semibold text-muted-foreground"
+                style={{ left: `${COLLAPSED_SHARE}%` }}
+                aria-hidden
+              >
+                //
+              </span>
+              {linearTicks
+                .filter((t) => t.year % labelStep === 0)
+                .map((t) => (
+                  <span
+                    key={t.year}
+                    className="absolute -translate-x-1/2 text-xs text-muted-foreground"
+                    style={{ left: `${t.percent}%` }}
+                  >
+                    {t.year}
+                  </span>
+                ))}
             </div>
           </div>
 
@@ -153,13 +158,17 @@ export function ExperienceTimeline() {
               )}
               aria-hidden
             >
-              {ticks.map((t) => (
+              {linearTicks.map((t) => (
                 <span
                   key={t.year}
                   className="absolute inset-y-0 w-px bg-border"
                   style={{ left: `${t.percent}%` }}
                 />
               ))}
+              <span
+                className="absolute inset-y-0 w-px border-l border-dashed border-border"
+                style={{ left: `${COLLAPSED_SHARE}%` }}
+              />
             </div>
 
             {LANE_ORDER.map((lane) => {
@@ -203,7 +212,7 @@ export function ExperienceTimeline() {
 interface LaneStripProps {
   lane: TimelineLane
   rows: ClippedBar[]
-  axis: AxisSpan
+  axis: AxisScale
 }
 
 /** One lane on a single baseline, with callouts stacked above and below it. */
