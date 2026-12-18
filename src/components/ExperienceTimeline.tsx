@@ -1,16 +1,22 @@
-import { useMemo, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { EDUCATION_ITEMS, JOB_EXPERIENCES } from "@/data/experience"
 import {
   TIMELINE_RANGES,
   axisBounds,
+  buildLaneLabels,
   buildTimelineBars,
   clipToAxis,
   toPercent,
   yearTicks,
+  type AxisSpan,
+  type ClippedBar,
+  type LaneLabel,
+  type TimelineBar,
   type TimelineLane,
   type TimelineRange,
 } from "@/lib/timeline"
+import { useElementWidth } from "@/lib/use-element-width"
 import { cn } from "@/lib/utils"
 
 /**
@@ -38,15 +44,27 @@ const LANE_STYLE: Record<
 
 const LANE_ORDER: TimelineLane[] = ["education", "work"]
 
+/** Width of the lane-name column; the axis and gridlines use the same offset. */
+const LANE_COLUMN = "w-24"
+const LANE_COLUMN_PX_CLASS = "left-24"
+
+/** Bar thickness and the vertical step between stacked callouts, in px. */
+const BAR_PX = 12
+const CALLOUT_ROW_PX = 18
+const CALLOUT_TEXT_PX = 16
 /** Narrowest a bar may be, so very short roles stay visible. */
 const MIN_BAR_PX = 6
+
+/** Year labels are shown every N years, using the smallest N that leaves room. */
+const YEAR_LABEL_STEPS = [1, 2, 5, 10]
+const MIN_YEAR_LABEL_PX = 36
 
 export function ExperienceTimeline() {
   const [now] = useState(() => new Date())
   const [rangeId, setRangeId] = useState<TimelineRange["id"]>("all")
 
   const range = TIMELINE_RANGES.find((r) => r.id === rangeId) ?? TIMELINE_RANGES[0]
-  const axis = axisBounds(range, now)
+  const axis = useMemo(() => axisBounds(range, now), [range, now])
 
   const bars = useMemo(
     () => [
@@ -56,11 +74,28 @@ export function ExperienceTimeline() {
     [now],
   )
 
-  const visibleRows = bars.flatMap((bar) => {
-    const span = clipToAxis(bar, axis)
-    return span ? [{ bar, span }] : []
-  })
+  const visibleRows: ClippedBar[] = useMemo(
+    () =>
+      bars.flatMap((bar) => {
+        const span = clipToAxis(bar, axis)
+        return span ? [{ bar, span }] : []
+      }),
+    [bars, axis],
+  )
   const ticks = yearTicks(axis)
+
+  // Thin the year labels so they never touch; gridlines stay on every year.
+  const { ref: axisRef, width: axisWidth } = useElementWidth<HTMLDivElement>()
+  const pxPerYear = axisWidth / Math.max(1, (axis.endMonth - axis.startMonth) / 12)
+  const labelStep = YEAR_LABEL_STEPS.find((step) => step * pxPerYear >= MIN_YEAR_LABEL_PX) ?? 10
+
+  // On narrow screens the chart scrolls sideways; start at the right so the
+  // most recent roles are visible first.
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [rangeId])
 
   return (
     <div className="mb-8">
@@ -91,12 +126,14 @@ export function ExperienceTimeline() {
         </ul>
       </div>
 
-      <div className="overflow-x-auto pb-2">
+      <div ref={scrollRef} className="overflow-x-auto pb-2">
         <div className="min-w-[520px]">
           <div className="flex">
-            <div className="w-40 shrink-0" aria-hidden />
-            <div className="relative h-5 flex-1">
-              {ticks.map((t) => (
+            <div className={cn(LANE_COLUMN, "shrink-0")} aria-hidden />
+            <div ref={axisRef} className="relative h-5 flex-1">
+              {ticks
+                .filter((t) => t.year % labelStep === 0)
+                .map((t) => (
                 <span
                   key={t.year}
                   className="absolute -translate-x-1/2 text-xs text-muted-foreground"
@@ -110,7 +147,10 @@ export function ExperienceTimeline() {
 
           <div className="relative">
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 left-40"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 right-0",
+                LANE_COLUMN_PX_CLASS,
+              )}
               aria-hidden
             >
               {ticks.map((t) => (
@@ -126,19 +166,7 @@ export function ExperienceTimeline() {
               const laneRows = visibleRows.filter(({ bar }) => bar.lane === lane)
               if (laneRows.length === 0) return null
               return (
-                <div key={lane} className="relative">
-                  <p className="flex h-7 items-end pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {LANE_STYLE[lane].label}
-                  </p>
-                  {laneRows.map(({ bar, span }) => (
-                    <TimelineRow
-                      key={bar.id}
-                      bar={bar}
-                      left={toPercent(span.startMonth, axis)}
-                      width={toPercent(span.endMonth, axis) - toPercent(span.startMonth, axis)}
-                    />
-                  ))}
-                </div>
+                <LaneStrip key={lane} lane={lane} rows={laneRows} axis={axis} />
               )
             })}
           </div>
@@ -172,54 +200,133 @@ export function ExperienceTimeline() {
   )
 }
 
-interface TimelineRowProps {
-  bar: ReturnType<typeof buildTimelineBars>[number]
+interface LaneStripProps {
+  lane: TimelineLane
+  rows: ClippedBar[]
+  axis: AxisSpan
+}
+
+/** One lane on a single baseline, with callouts stacked above and below it. */
+function LaneStrip({ lane, rows, axis }: LaneStripProps) {
+  const { ref, width } = useElementWidth<HTMLDivElement>()
+  const labels = useMemo(
+    () => buildLaneLabels(rows, axis, width),
+    [rows, axis, width],
+  )
+
+  const levelsAbove = Math.max(0, ...labels.filter((l) => l.side === "above").map((l) => l.level))
+  const levelsBelow = Math.max(0, ...labels.filter((l) => l.side === "below").map((l) => l.level))
+  const padTop = levelsAbove > 0 ? levelsAbove * CALLOUT_ROW_PX + 4 : 0
+  const padBottom = levelsBelow > 0 ? levelsBelow * CALLOUT_ROW_PX + 4 : 0
+  const barTop = padTop
+
+  return (
+    <div className="flex pb-2">
+      <div className={cn(LANE_COLUMN, "shrink-0 pt-1 pr-2")}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {LANE_STYLE[lane].label}
+        </p>
+      </div>
+      <div
+        ref={ref}
+        className="relative flex-1"
+        style={{ height: padTop + BAR_PX + padBottom }}
+      >
+        {labels.map((label) => (
+          <Callout key={label.groupId} label={label} barTop={barTop} />
+        ))}
+        {rows.map(({ bar, span }) => (
+          <TimelineMark
+            key={bar.id}
+            bar={bar}
+            top={barTop}
+            left={toPercent(span.startMonth, axis)}
+            width={toPercent(span.endMonth, axis) - toPercent(span.startMonth, axis)}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+interface CalloutProps {
+  label: LaneLabel
+  barTop: number
+}
+
+/** Organisation name over its span, with a leader line down to the bar. */
+function Callout({ label, barTop }: CalloutProps) {
+  const isAbove = label.side === "above"
+  const labelTop = isAbove
+    ? barTop - label.level * CALLOUT_ROW_PX
+    : barTop + BAR_PX + (label.level - 1) * CALLOUT_ROW_PX + 4
+  const leaderTop = isAbove ? labelTop + CALLOUT_TEXT_PX : barTop + BAR_PX
+  const leaderHeight = isAbove ? barTop - leaderTop : labelTop - leaderTop
+
+  return (
+    <>
+      <span
+        className="absolute w-px bg-border"
+        style={{
+          left: `${label.anchorPercent}%`,
+          top: leaderTop,
+          height: leaderHeight,
+        }}
+        aria-hidden
+      />
+      <span
+        className="absolute h-4 leading-4 whitespace-nowrap text-xs font-medium text-foreground"
+        style={{ left: `${label.leftPercent}%`, top: labelTop }}
+      >
+        {label.text}
+      </span>
+    </>
+  )
+}
+
+interface TimelineMarkProps {
+  bar: TimelineBar
+  /** Top offset of the baseline within the strip, in px. */
+  top: number
   /** Percent offset of the visible bar within the track. */
   left: number
   /** Percent width of the visible bar within the track. */
   width: number
 }
 
-function TimelineRow({ bar, left, width }: TimelineRowProps) {
+function TimelineMark({ bar, top, left, width }: TimelineMarkProps) {
   const style = LANE_STYLE[bar.lane]
   const isPartTime = bar.engagement === "Part-time"
 
   return (
-    <div className="flex h-11 items-center">
-      <div className="w-40 shrink-0 pr-3">
-        <p className="truncate text-sm font-medium">{bar.title}</p>
-        <p className="truncate text-xs text-muted-foreground">{bar.organization}</p>
-      </div>
-      <div className="relative h-full flex-1">
-        <div
-          role="img"
-          tabIndex={0}
-          aria-label={`${bar.title}, ${bar.organization}, ${bar.timeLabel}, ${bar.engagement}`}
-          className={cn(
-            "group absolute top-1/2 h-3 -translate-y-1/2 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            bar.isCurrent ? style.fade : style.solid,
-            isPartTime && "opacity-60",
-          )}
-          style={{
-            left: `min(${left}%, calc(100% - ${MIN_BAR_PX}px))`,
-            width: `max(${width}%, ${MIN_BAR_PX}px)`,
-          }}
-        >
-          <span
-            role="tooltip"
-            className={cn(
-              "pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max max-w-64 rounded-md border bg-card px-2 py-1 text-xs text-card-foreground shadow-md group-hover:block group-focus-visible:block",
-              left > 60 ? "right-0" : "left-0",
-            )}
-          >
-            <span className="block font-medium">{bar.title}</span>
-            <span className="block text-muted-foreground">{bar.organization}</span>
-            <span className="block text-muted-foreground">
-              {bar.timeLabel} · {bar.engagement}
-            </span>
-          </span>
-        </div>
-      </div>
+    <div
+      role="img"
+      tabIndex={0}
+      aria-label={`${bar.title}, ${bar.organization}, ${bar.timeLabel}, ${bar.engagement}`}
+      className={cn(
+        "group absolute h-3 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        bar.isCurrent ? style.fade : style.solid,
+        isPartTime && "opacity-60",
+      )}
+      style={{
+        top,
+        left: `min(${left}%, calc(100% - ${MIN_BAR_PX}px))`,
+        width: `max(calc(${width}% - 2px), ${MIN_BAR_PX}px)`,
+      }}
+    >
+      <span
+        role="tooltip"
+        className={cn(
+          "pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max max-w-64 rounded-md border bg-card px-2 py-1 text-xs text-card-foreground shadow-md group-hover:block group-focus-visible:block",
+          left > 60 ? "right-0" : "left-0",
+        )}
+      >
+        <span className="block font-medium">{bar.title}</span>
+        <span className="block text-muted-foreground">{bar.organization}</span>
+        <span className="block text-muted-foreground">
+          {bar.timeLabel} · {bar.engagement}
+        </span>
+      </span>
     </div>
   )
 }

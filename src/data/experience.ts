@@ -56,6 +56,8 @@ export interface ExperienceItem {
   kind: ExperienceKind;
   title: string;
   organization: string;
+  /** Short name shown on the experience timeline chart. Defaults to `organization`. */
+  shortLabel?: string;
   time: string;
   engagement: ExperienceEngagement;
   /** Start month, "YYYY-MM". Used by the experience timeline chart. */
@@ -94,6 +96,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     kind: "job",
     title: "Technical Officer",
     organization: "Hong Kong Productivity Council",
+    shortLabel: "HKPC",
     time: "September 2026 - Present",
     start: "2026-09",
     engagement: "Full-time",
@@ -174,6 +177,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     kind: "job",
     title: "Software Engineer Intern",
     organization: "Gekko Artificial Intelligence Limited",
+    shortLabel: "Gekko",
     time: "June 2026 - July 2026",
     start: "2026-06",
     end: "2026-07",
@@ -254,6 +258,7 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     kind: "job",
     title: "Software Engineer Intern (Summer 2025)",
     organization: "iASPEC Service Limited",
+    shortLabel: "iASPEC",
     time: "June 2025 - August 2025",
     start: "2025-06",
     end: "2025-08",
@@ -335,6 +340,7 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     kind: "education",
     title: "B.Eng. in Artificial Intelligence: Systems and Technologies",
     organization: "The Chinese University of Hong Kong",
+    shortLabel: "CUHK",
     time: "2022 - 2026",
     start: "2022-09",
     end: "2026-06",
@@ -431,6 +437,7 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     kind: "education",
     title: "Secondary Education",
     organization: "S.K.H. Chan Young Secondary School",
+    shortLabel: "Secondary school",
     time: "2016 - 2022",
     start: "2016-09",
     end: "2022-06",
@@ -516,6 +523,7 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     kind: "education",
     title: "Primary Education",
     organization: "Tsang Mui Millennium School",
+    shortLabel: "Primary school",
     time: "2010 - 2016",
     start: "2010-09",
     end: "2016-06",
