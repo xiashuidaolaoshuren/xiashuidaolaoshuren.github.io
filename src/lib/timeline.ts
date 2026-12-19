@@ -60,7 +60,7 @@ export interface YearTick {
 export const COLLAPSED_SHARE = 18
 
 /** Early years end, and the recent linear zone begins, at this month. */
-const BREAK_MONTH = "2022-07"
+const BREAK_MONTH = "2024-01"
 const AXIS_START_MONTH = "2010-09"
 
 /** Rough label metrics for collision checks; generous so labels don't touch. */
@@ -174,7 +174,15 @@ export function toPercent(month: number, axis: AxisScale): number {
 }
 
 /**
- * Axis labels. January of each year in the recent zone, plus the axis start
+ * True when a span starts before the break and ends after it, so it is drawn
+ * across both zones and needs a fade at the break.
+ */
+export function straddlesBreak(span: MonthSpan, axis: AxisScale): boolean {
+  return span.startMonth < axis.breakMonth && axis.breakMonth < span.endMonth
+}
+
+/**
+ * Axis labels. January of each year from the break onward, plus the axis start
  * (2010) in the compressed zone. Other early years are left out because they
  * would crowd together in the narrow zone.
  */
@@ -190,7 +198,7 @@ export function yearTicks(axis: AxisScale): YearTick[] {
   const lastYear = Math.floor((axis.endMonth - 1) / 12)
   for (let year = firstYear; year <= lastYear; year++) {
     const month = year * 12
-    if (month <= axis.breakMonth) continue
+    if (month < axis.breakMonth) continue
     ticks.push({ year, percent: toPercent(month, axis), zone: "linear" })
   }
   return ticks

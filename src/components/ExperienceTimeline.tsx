@@ -6,6 +6,7 @@ import {
   buildLaneLabels,
   buildTimelineBars,
   clipToAxis,
+  straddlesBreak,
   toPercent,
   yearTicks,
   type AxisScale,
@@ -100,7 +101,7 @@ export function ExperienceTimeline() {
     <div className="mb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Early years (2010–2022) are compressed.
+          Years before 2024 are compressed.
         </p>
         <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           {LANE_ORDER.map((lane) => (
@@ -141,7 +142,11 @@ export function ExperienceTimeline() {
                 .map((t) => (
                   <span
                     key={t.year}
-                    className="absolute -translate-x-1/2 text-xs text-muted-foreground"
+                    className={cn(
+                      "absolute text-xs text-muted-foreground",
+                      // The break-year label starts after the // mark instead of centring on it.
+                      t.percent === COLLAPSED_SHARE ? "pl-2" : "-translate-x-1/2",
+                    )}
                     style={{ left: `${t.percent}%` }}
                   >
                     {t.year}
@@ -244,15 +249,24 @@ function LaneStrip({ lane, rows, axis }: LaneStripProps) {
         {labels.map((label) => (
           <Callout key={label.groupId} label={label} barTop={barTop} />
         ))}
-        {rows.map(({ bar, span }) => (
-          <TimelineMark
-            key={bar.id}
-            bar={bar}
-            top={barTop}
-            left={toPercent(span.startMonth, axis)}
-            width={toPercent(span.endMonth, axis) - toPercent(span.startMonth, axis)}
-          />
-        ))}
+        {rows.map(({ bar, span }) => {
+          const left = toPercent(span.startMonth, axis)
+          const width = toPercent(span.endMonth, axis) - left
+          // A bar crossing the break fades in from its start up to the break line.
+          const fadeInPercent = straddlesBreak(span, axis)
+            ? ((COLLAPSED_SHARE - left) / width) * 100
+            : undefined
+          return (
+            <TimelineMark
+              key={bar.id}
+              bar={bar}
+              top={barTop}
+              left={left}
+              width={width}
+              fadeInPercent={fadeInPercent}
+            />
+          )
+        })}
       </div>
     </div>
   )
@@ -301,28 +315,50 @@ interface TimelineMarkProps {
   left: number
   /** Percent width of the visible bar within the track. */
   width: number
+  /**
+   * Percent of the bar's own width at which the break line falls. Set only for
+   * bars that cross the break; the fill fades in up to that point.
+   */
+  fadeInPercent?: number
 }
 
-function TimelineMark({ bar, top, left, width }: TimelineMarkProps) {
+/** Extra fade length past the break line, so the fade does not end on it. */
+const FADE_PAST_BREAK_PX = 16
+/** Opacity of a crossing bar's start, so its left edge stays visible. */
+const FADE_START_OPACITY = 0.4
+
+function TimelineMark({ bar, top, left, width, fadeInPercent }: TimelineMarkProps) {
   const style = LANE_STYLE[bar.lane]
   const isPartTime = bar.engagement === "Part-time"
+  // The mask sits on the fill, not the outer element, so the tooltip is not clipped.
+  const fillMask =
+    fadeInPercent === undefined
+      ? undefined
+      : `linear-gradient(to right, rgba(0, 0, 0, ${FADE_START_OPACITY}) 0%, #000 calc(${fadeInPercent}% + ${FADE_PAST_BREAK_PX}px))`
 
   return (
     <div
       role="img"
       tabIndex={0}
       aria-label={`${bar.title}, ${bar.organization}, ${bar.timeLabel}, ${bar.engagement}`}
-      className={cn(
-        "group absolute h-3 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        bar.isCurrent ? style.fade : style.solid,
-        isPartTime && "opacity-60",
-      )}
+      className="group absolute h-3 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       style={{
         top,
         left: `min(${left}%, calc(100% - ${MIN_BAR_PX}px))`,
         width: `max(calc(${width}% - 2px), ${MIN_BAR_PX}px)`,
       }}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-0 rounded-[4px]",
+          bar.isCurrent ? style.fade : style.solid,
+          isPartTime && "opacity-60",
+        )}
+        style={
+          fillMask ? { maskImage: fillMask, WebkitMaskImage: fillMask } : undefined
+        }
+      />
       <span
         role="tooltip"
         className={cn(
