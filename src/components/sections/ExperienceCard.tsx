@@ -52,6 +52,11 @@ export function ExperienceCard({ item }: ExperienceCardProps) {
           <span className="min-w-0">{item.organization}</span>
           <span className="shrink-0">{item.time}</span>
         </div>
+        {item.roles && item.roles.length > 1 ? (
+          <p className="text-sm text-muted-foreground">
+            Previously {item.roles[1].title} · {item.roles[1].time}
+          </p>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-col md:flex-row gap-6 items-center">
         <div className="w-full md:w-1/3 flex items-center justify-center p-4">
