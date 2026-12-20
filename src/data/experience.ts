@@ -13,27 +13,13 @@ export interface ExperienceLocation {
   /** Full address shown under “Location” on the detail page. */
   address: string;
   /**
-   * Optional Google Maps Embed `q` when text search works better than coordinates
-   * (e.g. institution name with correct casing).
-   */
-  mapQuery?: string;
-  /**
    * Pin coordinates in WGS-84 (the system OpenStreetMap and Google use).
    * Do not copy GCJ-02 values from Amap or Baidu for mainland addresses; convert them first.
    */
   lat?: number;
   lng?: number;
-  /** Map zoom level for Google Embed API (default 15 on the detail page). */
+  /** Map zoom level when the pin is opened or selected (default 16). */
   zoom?: number;
-}
-
-/** Resolves the `q` parameter for Google Maps Embed API. */
-export function resolveMapEmbedQuery(location: ExperienceLocation): string {
-  if (location.mapQuery) return location.mapQuery;
-  if (location.lat != null && location.lng != null) {
-    return `${location.lat},${location.lng}`;
-  }
-  return location.address;
 }
 
 export interface ExperienceGalleryItem {
@@ -144,8 +130,6 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     url: "https://www.hkpc.org/",
     location: {
       address: "HKPC Building, 78 Tat Chee Avenue, Kowloon, Hong Kong",
-      mapQuery:
-        "Hong Kong Productivity Council, 78 Tat Chee Avenue, Kowloon, Hong Kong",
       lat: 22.3369,
       lng: 114.1766,
       zoom: 17,
@@ -228,7 +212,6 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     location: {
       address:
         "Room 1606, 16/F, Tower 535, 535 Jaffe Road, Causeway Bay, Hong Kong",
-      mapQuery: "place_id:ChIJAQDw9FYABDQRCsDB1gbNuQg",
       lat: 22.2796,
       lng: 114.1856,
       zoom: 17,
@@ -308,8 +291,6 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     location: {
       address:
         "Room 511, 5/F, Lakeside I, Phase II, Hong Kong Science Park, Shatin, Hong Kong",
-      mapQuery:
-        "iASPEC Service Limited, Lakeside 1, Hong Kong Science Park, Shatin, Hong Kong",
       lat: 22.429,
       lng: 114.2111,
       zoom: 18,
@@ -498,8 +479,6 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     url: "https://www.skhcyss.edu.hk/",
     location: {
       address: "6 Chi Cheong Road, Sheung Shui, North District, Hong Kong",
-      mapQuery:
-        "S.K.H. Chan Young Secondary School, 6 Chi Cheong Road, Sheung Shui, North District, Hong Kong",
       lat: 22.5017,
       lng: 114.1281,
       zoom: 16,
@@ -577,8 +556,6 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     url: "https://www.tmms.edu.hk/",
     location: {
       address: "1 Ching Shing Road, Sheung Shui, North District, Hong Kong",
-      mapQuery:
-        "Tsang Mui Millennium School, 1 Ching Shing Road, Sheung Shui, North District, Hong Kong",
       lat: 22.5030,
       lng: 114.1270,
       zoom: 17,
