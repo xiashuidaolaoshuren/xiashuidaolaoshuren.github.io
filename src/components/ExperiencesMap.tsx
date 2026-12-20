@@ -1,16 +1,9 @@
-/// <reference types="google.maps" />
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
-import { ExternalLink, MapPin } from "lucide-react"
-import {
-  APIProvider,
-  AdvancedMarker,
-  ColorScheme,
-  InfoWindow,
-  Map,
-  Pin,
-  useMap,
-} from "@vis.gl/react-google-maps"
+import { ExternalLink } from "lucide-react"
+import L from "leaflet"
+import "leaflet/dist/leaflet.css"
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet"
 import {
   getMappableExperiences,
   type ExperienceItem,
@@ -28,24 +21,57 @@ const KIND_LABEL: Record<ExperienceItem["kind"], string> = {
   job: "Work",
 }
 
-const MAP_ID = (import.meta.env.VITE_GOOGLE_MAP_ID as string | undefined) || "DEMO_MAP_ID"
-const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? ""
-
 const PINS = getMappableExperiences()
-const HONG_KONG_CENTER = { lat: 22.4, lng: 114.17 }
+const HONG_KONG_CENTER: [number, number] = [22.4, 114.17]
+const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 
-/** Fits the viewport to every pin once the map is ready. */
+/** Teardrop pin in the entry's lane colour. Highlighted pins are drawn larger. */
+function pinIcon(item: ExperienceItem, highlighted: boolean): L.DivIcon {
+  const color = KIND_COLOR[item.kind]
+  const width = highlighted ? 34 : 26
+  const height = Math.round(width * (34 / 26))
+  const html = `<svg width="${width}" height="${height}" viewBox="0 0 24 34" aria-hidden="true">
+    <path d="M12 0.75C5.8 0.75 0.75 5.8 0.75 12c0 8.4 11.25 21.2 11.25 21.2S23.25 20.4 23.25 12C23.25 5.8 18.2 0.75 12 0.75z"
+      fill="${color.solid}" stroke="${color.border}" stroke-width="1.5"/>
+    <circle cx="12" cy="12" r="4.5" fill="#ffffff"/>
+  </svg>`
+  return L.divIcon({
+    className: "experience-pin",
+    html,
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height],
+    popupAnchor: [0, -height + 4],
+  })
+}
+
+const ICONS = new Map(
+  PINS.map((item) => [item.id, { normal: pinIcon(item, false), highlighted: pinIcon(item, true) }])
+)
+
+/** Fits the viewport to every pin on mount. */
 function FitToPins() {
   const map = useMap()
 
   useEffect(() => {
-    if (!map || PINS.length === 0) return
-    const bounds = new google.maps.LatLngBounds()
-    PINS.forEach((item) => bounds.extend(item.location))
-    map.fitBounds(bounds, 48)
+    if (PINS.length === 0) return
+    const bounds = L.latLngBounds(PINS.map((item) => [item.location.lat, item.location.lng]))
+    map.fitBounds(bounds, { padding: [40, 40] })
   }, [map])
 
   return null
+}
+
+function Emblem({ item }: { item: ExperienceItem }) {
+  if (!item.emblem || item.emblem.includes("placeholder")) return null
+  return (
+    <img
+      src={item.emblem}
+      alt={`${item.organization} emblem`}
+      className="mb-2 h-12 w-12 rounded-full bg-white object-contain p-1 ring-1 ring-black/10"
+    />
+  )
 }
 
 function Legend() {
@@ -65,31 +91,6 @@ function Legend() {
   )
 }
 
-/** Shown when no Maps key is configured: the same places as plain links. */
-function FallbackList({ highlightId }: { highlightId?: string }) {
-  return (
-    <ul className="grid gap-2 sm:grid-cols-2">
-      {PINS.map((item) => (
-        <li key={item.id}>
-          <Link
-            to={`/experience/${item.id}`}
-            className={cn(
-              "flex items-start gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm transition-colors hover:text-primary",
-              item.id === highlightId && "border-primary/40 bg-primary/5"
-            )}
-          >
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>
-              <span className="font-medium">{item.organization}</span>
-              <span className="block text-muted-foreground">{item.location.address}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 export function ExperiencesMap({
   highlightId,
   className,
@@ -98,75 +99,47 @@ export function ExperiencesMap({
   highlightId?: string
   className?: string
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const selected = PINS.find((item) => item.id === selectedId) ?? null
-
-  if (MAPS_API_KEY.trim() === "") {
-    return (
-      <div className={cn("space-y-4", className)}>
-        <Legend />
-        <FallbackList highlightId={highlightId} />
-      </div>
-    )
-  }
-
   return (
     <div className={cn("space-y-4", className)}>
-      <div className="overflow-hidden rounded-xl border border-primary/15 bg-muted/25 shadow-sm">
-        <div className="relative aspect-[16/10] w-full bg-muted/40 sm:aspect-[16/9]">
-          <APIProvider apiKey={MAPS_API_KEY}>
-            <Map
-              className="absolute inset-0 h-full w-full"
-              mapId={MAP_ID}
-              defaultCenter={HONG_KONG_CENTER}
-              defaultZoom={11}
-              colorScheme={ColorScheme.FOLLOW_SYSTEM}
-              gestureHandling="cooperative"
-              aria-label="Map of schools and workplaces"
-              onClick={() => setSelectedId(null)}
-            >
-              <FitToPins />
-              {PINS.map((item) => {
-                const color = KIND_COLOR[item.kind]
-                const isHighlighted = item.id === highlightId
-                return (
-                  <AdvancedMarker
-                    key={item.id}
-                    position={item.location}
-                    title={item.organization}
-                    onClick={() => setSelectedId(item.id)}
-                  >
-                    <Pin
-                      background={color.solid}
-                      borderColor={color.border}
-                      glyphColor="#ffffff"
-                      scale={isHighlighted ? 1.3 : 1}
-                    />
-                  </AdvancedMarker>
-                )
-              })}
-              {selected ? (
-                <InfoWindow
-                  position={selected.location}
-                  pixelOffset={[0, -40]}
-                  onCloseClick={() => setSelectedId(null)}
+      <div className="isolate overflow-hidden rounded-xl border border-primary/15 bg-muted/25 shadow-sm">
+        <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+          <MapContainer
+            center={HONG_KONG_CENTER}
+            zoom={11}
+            scrollWheelZoom={false}
+            aria-label="Map of schools and workplaces"
+            className="experience-map-container absolute inset-0 h-full w-full"
+          >
+            <TileLayer url={OSM_TILES} attribution={OSM_ATTRIBUTION} />
+            <FitToPins />
+            {PINS.map((item) => {
+              const icons = ICONS.get(item.id)
+              return (
+                <Marker
+                  key={item.id}
+                  position={[item.location.lat, item.location.lng]}
+                  icon={item.id === highlightId ? icons?.highlighted : icons?.normal}
+                  title={item.organization}
                 >
-                  <div className="max-w-[240px] text-sm text-gray-900">
-                    <p className="font-semibold">{selected.organization}</p>
-                    <p>{selected.title}</p>
-                    <p className="text-gray-600">{selected.time}</p>
-                    <Link
-                      to={`/experience/${selected.id}`}
-                      className="mt-2 inline-flex items-center gap-1 font-medium text-blue-700 underline"
-                    >
-                      View details
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                    </Link>
-                  </div>
-                </InfoWindow>
-              ) : null}
-            </Map>
-          </APIProvider>
+                  <Popup>
+                    <div className="max-w-[240px] text-sm text-gray-900">
+                      <Emblem item={item} />
+                      <div className="font-semibold">{item.organization}</div>
+                      <div>{item.title}</div>
+                      <div className="text-gray-600">{item.time}</div>
+                      <Link
+                        to={`/experience/${item.id}`}
+                        className="mt-2 inline-flex items-center gap-1 font-medium text-blue-700 underline"
+                      >
+                        View details
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                      </Link>
+                    </div>
+                  </Popup>
+                </Marker>
+              )
+            })}
+          </MapContainer>
         </div>
       </div>
       <Legend />

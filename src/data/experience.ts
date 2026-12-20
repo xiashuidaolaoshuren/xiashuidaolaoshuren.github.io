@@ -17,7 +17,10 @@ export interface ExperienceLocation {
    * (e.g. institution name with correct casing).
    */
   mapQuery?: string;
-  /** Optional precise pin; used only when `mapQuery` is not set. */
+  /**
+   * Pin coordinates in WGS-84 (the system OpenStreetMap and Google use).
+   * Do not copy GCJ-02 values from Amap or Baidu for mainland addresses; convert them first.
+   */
   lat?: number;
   lng?: number;
   /** Map zoom level for Google Embed API (default 15 on the detail page). */
