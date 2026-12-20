@@ -130,8 +130,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     url: "https://www.hkpc.org/",
     location: {
       address: "HKPC Building, 78 Tat Chee Avenue, Kowloon, Hong Kong",
-      lat: 22.3369,
-      lng: 114.1766,
+      lat: 22.336169,
+      lng: 114.17582,
       zoom: 17,
     },
     gallery: [
@@ -212,8 +212,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     location: {
       address:
         "Room 1606, 16/F, Tower 535, 535 Jaffe Road, Causeway Bay, Hong Kong",
-      lat: 22.2796,
-      lng: 114.1856,
+      lat: 22.281353,
+      lng: 114.183889,
       zoom: 17,
     },
     gallery: [
@@ -291,8 +291,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
     location: {
       address:
         "Room 511, 5/F, Lakeside I, Phase II, Hong Kong Science Park, Shatin, Hong Kong",
-      lat: 22.429,
-      lng: 114.2111,
+      lat: 22.426027,
+      lng: 114.211549,
       zoom: 18,
     },
     gallery: [
@@ -479,8 +479,8 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     url: "https://www.skhcyss.edu.hk/",
     location: {
       address: "6 Chi Cheong Road, Sheung Shui, North District, Hong Kong",
-      lat: 22.5017,
-      lng: 114.1281,
+      lat: 22.500886,
+      lng: 114.132795,
       zoom: 16,
     },
     gallery: [
@@ -556,8 +556,8 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     url: "https://www.tmms.edu.hk/",
     location: {
       address: "1 Ching Shing Road, Sheung Shui, North District, Hong Kong",
-      lat: 22.5030,
-      lng: 114.1270,
+      lat: 22.493881,
+      lng: 114.125032,
       zoom: 17,
     },
     gallery: [
