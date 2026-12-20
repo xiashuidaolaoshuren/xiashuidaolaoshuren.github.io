@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ContentBlocks } from "@/components/ContentBlocks";
+import { ExperiencesMap } from "@/components/ExperiencesMap";
 import { MediaGalleryGrid } from "@/components/MediaGalleryGrid";
 import { RoleTimeline } from "@/components/RoleTimeline";
 import { Badge } from "@/components/ui/badge";
@@ -237,6 +238,12 @@ export function ExperienceDetailPage() {
                 </a>
               )}
             </section>
+          ) : null}
+
+          {experience.location ? (
+            <DetailSection title="All locations" delayClass="delay-150">
+              <ExperiencesMap highlightId={experience.id} />
+            </DetailSection>
           ) : null}
 
           {experience.gallery && experience.gallery.length > 0 ? (

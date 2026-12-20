@@ -143,6 +143,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
       address: "HKPC Building, 78 Tat Chee Avenue, Kowloon, Hong Kong",
       mapQuery:
         "Hong Kong Productivity Council, 78 Tat Chee Avenue, Kowloon, Hong Kong",
+      lat: 22.3369,
+      lng: 114.1766,
       zoom: 17,
     },
     gallery: [
@@ -224,6 +226,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
       address:
         "Room 1606, 16/F, Tower 535, 535 Jaffe Road, Causeway Bay, Hong Kong",
       mapQuery: "place_id:ChIJAQDw9FYABDQRCsDB1gbNuQg",
+      lat: 22.2796,
+      lng: 114.1856,
       zoom: 17,
     },
     gallery: [
@@ -303,6 +307,8 @@ export const JOB_EXPERIENCES: ExperienceItem[] = [
         "Room 511, 5/F, Lakeside I, Phase II, Hong Kong Science Park, Shatin, Hong Kong",
       mapQuery:
         "iASPEC Service Limited, Lakeside 1, Hong Kong Science Park, Shatin, Hong Kong",
+      lat: 22.429,
+      lng: 114.2111,
       zoom: 18,
     },
     gallery: [
@@ -403,6 +409,8 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
     url: "https://www.cuhk.edu.hk/english/index.html",
     location: {
       address: "The Chinese University of Hong Kong, Shatin, NT, Hong Kong SAR",
+      lat: 22.4196,
+      lng: 114.2068,
       zoom: 15,
     },
     gallery: [
@@ -489,6 +497,8 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
       address: "6 Chi Cheong Road, Sheung Shui, North District, Hong Kong",
       mapQuery:
         "S.K.H. Chan Young Secondary School, 6 Chi Cheong Road, Sheung Shui, North District, Hong Kong",
+      lat: 22.5017,
+      lng: 114.1281,
       zoom: 16,
     },
     gallery: [
@@ -566,6 +576,8 @@ export const EDUCATION_ITEMS: ExperienceItem[] = [
       address: "1 Ching Shing Road, Sheung Shui, North District, Hong Kong",
       mapQuery:
         "Tsang Mui Millennium School, 1 Ching Shing Road, Sheung Shui, North District, Hong Kong",
+      lat: 22.5030,
+      lng: 114.1270,
       zoom: 17,
     },
     gallery: [
@@ -600,4 +612,15 @@ const ALL_EXPERIENCE: ExperienceItem[] = [
 
 export function getExperienceById(id: string): ExperienceItem | undefined {
   return ALL_EXPERIENCE.find((item) => item.id === id);
+}
+
+/** Entries with a pin, for the combined map. Drops any entry without coordinates. */
+export function getMappableExperiences(): (ExperienceItem & {
+  location: ExperienceLocation & { lat: number; lng: number };
+})[] {
+  return ALL_EXPERIENCE.flatMap((item) => {
+    const loc = item.location;
+    if (!loc || loc.lat == null || loc.lng == null) return [];
+    return [{ ...item, location: { ...loc, lat: loc.lat, lng: loc.lng } }];
+  });
 }
