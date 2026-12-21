@@ -11,7 +11,7 @@ export function Bio() {
           programme at The Chinese University of Hong Kong. Originally from Shenzhen and now based in Hong Kong, I 
           build applied AI systems and full-stack software—focusing on Computer Vision, Large Language Models (LLMs), 
           and data-driven tools. I am passionate about exploring emerging technologies and turning ideas into reliable 
-          products. Beyond engineering, I am an avid gamer and enjoy staying active through badminton and cycling.
+          products. Since December 2026, I have been a full-time Technical Officer at the Hong Kong Productivity Council, following a traineeship there that began in September 2026. Beyond engineering, I am an avid gamer and enjoy staying active through badminton and cycling.
         </div>
       </div>
     </section>

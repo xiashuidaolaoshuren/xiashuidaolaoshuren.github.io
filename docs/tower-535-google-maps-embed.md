@@ -1,5 +1,7 @@
 # Tower 535 Google Maps Embed — pin and info panel
 
+> **Superseded.** Experience maps now use OpenStreetMap with WGS-84 coordinates in `src/data/experience.ts`, and the Google Embed code and `mapQuery` field have been removed. This note is kept for the history of why text queries and Place IDs were chosen.
+
 Notes from adding the Gekko internship office location on the experience detail page (`gekko-2026` in `src/data/experience.ts`). The site uses the [Google Maps Embed API](https://developers.google.com/maps/documentation/embed/embedding-map) `place` mode via `mapQuery` / `resolveMapEmbedQuery`.
 
 ## Symptoms
